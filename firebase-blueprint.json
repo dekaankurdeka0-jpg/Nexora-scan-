@@ -1,0 +1,388 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile, profit target, and risk preferences.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "dailyProfitTarget": {
+          "type": "number"
+        },
+        "defaultCapital": {
+          "type": "number"
+        },
+        "defaultRiskPercent": {
+          "type": "number"
+        },
+        "preferredTimeframe": {
+          "type": "string",
+          "enum": ["All", "Daily", "1H"]
+        },
+        "preferredMinRR": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "email",
+        "displayName",
+        "dailyProfitTarget",
+        "defaultCapital",
+        "defaultRiskPercent",
+        "preferredTimeframe",
+        "preferredMinRR",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WatchlistItem": {
+      "title": "WatchlistItem",
+      "description": "Private stock saved to a user's swing trading watchlist.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "symbol": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24,
+          "pattern": "^[A-Z0-9_&-]+$"
+        },
+        "companyName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "setupName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "timeframe": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "entryZone": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "stopLoss": {
+          "type": "number"
+        },
+        "target": {
+          "type": "number"
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "dateAdded": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "symbol",
+        "companyName",
+        "setupName",
+        "timeframe",
+        "entryZone",
+        "stopLoss",
+        "target",
+        "notes",
+        "dateAdded",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "JournalEntry": {
+      "title": "JournalEntry",
+      "description": "Private swing trade journal record with P&L, partial booking, R-multiple, margin mode, mistake tags, and compliance.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "symbol": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24,
+          "pattern": "^[A-Z0-9_&-]+$"
+        },
+        "stockName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "setupName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "sector": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "tradeDate": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "status": {
+          "type": "string",
+          "enum": ["OPEN", "PARTIAL", "CLOSED"]
+        },
+        "marginType": {
+          "type": "string",
+          "enum": ["CASH", "MTF"]
+        },
+        "entryPrice": {
+          "type": "number"
+        },
+        "exitPrice": {
+          "type": "number"
+        },
+        "quantity": {
+          "type": "number"
+        },
+        "stopLoss": {
+          "type": "number"
+        },
+        "target": {
+          "type": "number"
+        },
+        "partialExitQty": {
+          "type": "number"
+        },
+        "partialExitPrice": {
+          "type": "number"
+        },
+        "charges": {
+          "type": "number"
+        },
+        "grossPnl": {
+          "type": "number"
+        },
+        "netPnl": {
+          "type": "number"
+        },
+        "rMultiple": {
+          "type": "number"
+        },
+        "beforeCapital": {
+          "type": "number"
+        },
+        "afterCapital": {
+          "type": "number"
+        },
+        "tradeReason": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "mistakesLessons": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "screenshotUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "mistakeTags": {
+          "type": "array"
+        },
+        "planCompliant": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "symbol",
+        "stockName",
+        "setupName",
+        "tradeDate",
+        "status",
+        "entryPrice",
+        "exitPrice",
+        "quantity",
+        "stopLoss",
+        "target",
+        "partialExitQty",
+        "partialExitPrice",
+        "charges",
+        "grossPnl",
+        "netPnl",
+        "beforeCapital",
+        "afterCapital",
+        "tradeReason",
+        "mistakesLessons",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ScannerSetting": {
+      "title": "ScannerSetting",
+      "description": "Private scanner preferences for a user.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "activeCategory": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "minRiskReward": {
+          "type": "number"
+        },
+        "preferredSetups": {
+          "type": "array"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "activeCategory",
+        "minRiskReward",
+        "preferredSetups",
+        "updatedAt"
+      ]
+    },
+    "PriceAlert": {
+      "title": "PriceAlert",
+      "description": "Private price, volume, and breakout alerts per user.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "symbol": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24,
+          "pattern": "^[A-Z0-9_&-]+$"
+        },
+        "stockName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "alertType": {
+          "type": "string",
+          "enum": ["PRICE_ABOVE", "PRICE_BELOW", "VOLUME_SPIKE", "BREAKOUT_LEVEL"]
+        },
+        "threshold": {
+          "type": "number"
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "symbol",
+        "stockName",
+        "alertType",
+        "threshold",
+        "notes",
+        "active",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private personal profile, profit target, and trading settings per user."
+    },
+    "/users/{userId}/watchlist/{itemId}": {
+      "schema": { "$ref": "#/entities/WatchlistItem" },
+      "description": "User-private swing trading watchlist items."
+    },
+    "/users/{userId}/journal/{entryId}": {
+      "schema": { "$ref": "#/entities/JournalEntry" },
+      "description": "User-private swing trading journal entries."
+    },
+    "/users/{userId}/scannerSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/ScannerSetting" },
+      "description": "User-private scanner filter and setup preferences."
+    },
+    "/users/{userId}/alerts/{alertId}": {
+      "schema": { "$ref": "#/entities/PriceAlert" },
+      "description": "User-private price, volume, and breakout alerts."
+    }
+  }
+}

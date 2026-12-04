@@ -1,0 +1,297 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerified() && request.auth.uid == userId;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+        'uid', 'email', 'displayName', 'dailyProfitTarget',
+        'defaultCapital', 'defaultRiskPercent', 'preferredTimeframe',
+        'preferredMinRR', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'uid', 'email', 'displayName', 'dailyProfitTarget',
+        'defaultCapital', 'defaultRiskPercent', 'preferredTimeframe',
+        'preferredMinRR', 'createdAt', 'updatedAt'
+      ]) &&
+      data.uid is string && data.uid == userId && data.uid == request.auth.uid &&
+      data.uid.size() >= 1 && data.uid.size() <= 128 &&
+      data.email is string && data.email.size() >= 3 && data.email.size() <= 254 &&
+      data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100 &&
+      data.dailyProfitTarget is number && data.dailyProfitTarget >= 0 && data.dailyProfitTarget <= 100000000 &&
+      data.defaultCapital is number && data.defaultCapital >= 0 && data.defaultCapital <= 1000000000 &&
+      data.defaultRiskPercent is number && data.defaultRiskPercent >= 0.1 && data.defaultRiskPercent <= 100 &&
+      data.preferredTimeframe in ['All', 'Daily', '1H'] &&
+      data.preferredMinRR is number && data.preferredMinRR >= 0.5 && data.preferredMinRR <= 20 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidWatchlistItem(data, userId) {
+      return data.keys().hasAll([
+        'uid', 'symbol', 'companyName', 'setupName', 'timeframe',
+        'entryZone', 'stopLoss', 'target', 'notes', 'dateAdded',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'uid', 'symbol', 'companyName', 'setupName', 'timeframe',
+        'entryZone', 'stopLoss', 'target', 'notes', 'dateAdded',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.uid is string && data.uid == userId && data.uid == request.auth.uid &&
+      data.uid.size() >= 1 && data.uid.size() <= 128 &&
+      data.symbol is string && data.symbol.size() >= 1 && data.symbol.size() <= 24 &&
+      data.symbol.matches('^[A-Z0-9_&-]+$') &&
+      data.companyName is string && data.companyName.size() >= 1 && data.companyName.size() <= 120 &&
+      data.setupName is string && data.setupName.size() >= 1 && data.setupName.size() <= 100 &&
+      data.timeframe is string && data.timeframe.size() >= 1 && data.timeframe.size() <= 32 &&
+      data.entryZone is string && data.entryZone.size() >= 1 && data.entryZone.size() <= 64 &&
+      data.stopLoss is number && data.stopLoss >= 0 && data.stopLoss <= 10000000 &&
+      data.target is number && data.target >= 0 && data.target <= 10000000 &&
+      data.notes is string && data.notes.size() <= 1000 &&
+      data.dateAdded is string && data.dateAdded.size() >= 1 && data.dateAdded.size() <= 32 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidJournalEntry(data, userId) {
+      return data.keys().hasAll([
+        'uid', 'symbol', 'stockName', 'setupName', 'tradeDate', 'status',
+        'entryPrice', 'exitPrice', 'quantity', 'stopLoss', 'target',
+        'partialExitQty', 'partialExitPrice', 'charges', 'grossPnl',
+        'netPnl', 'beforeCapital', 'afterCapital', 'tradeReason',
+        'mistakesLessons', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'uid', 'symbol', 'stockName', 'setupName', 'sector', 'tradeDate', 'status',
+        'marginType', 'entryPrice', 'exitPrice', 'quantity', 'stopLoss', 'target',
+        'partialExitQty', 'partialExitPrice', 'charges', 'grossPnl',
+        'netPnl', 'rMultiple', 'beforeCapital', 'afterCapital', 'tradeReason',
+        'mistakesLessons', 'screenshotUrl', 'mistakeTags', 'planCompliant',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.uid is string && data.uid == userId && data.uid == request.auth.uid &&
+      data.uid.size() >= 1 && data.uid.size() <= 128 &&
+      data.symbol is string && data.symbol.size() >= 1 && data.symbol.size() <= 24 &&
+      data.symbol.matches('^[A-Z0-9_&-]+$') &&
+      data.stockName is string && data.stockName.size() >= 1 && data.stockName.size() <= 120 &&
+      data.setupName is string && data.setupName.size() >= 1 && data.setupName.size() <= 100 &&
+      (!('sector' in data) || (data.sector is string && data.sector.size() <= 80)) &&
+      data.tradeDate is string && data.tradeDate.size() >= 1 && data.tradeDate.size() <= 32 &&
+      data.status in ['OPEN', 'PARTIAL', 'CLOSED'] &&
+      (!('marginType' in data) || data.marginType in ['CASH', 'MTF']) &&
+      data.entryPrice is number && data.entryPrice > 0 && data.entryPrice <= 10000000 &&
+      data.exitPrice is number && data.exitPrice >= 0 && data.exitPrice <= 10000000 &&
+      data.quantity is number && data.quantity > 0 && data.quantity <= 10000000 &&
+      data.stopLoss is number && data.stopLoss >= 0 && data.stopLoss <= 10000000 &&
+      data.target is number && data.target >= 0 && data.target <= 10000000 &&
+      data.partialExitQty is number && data.partialExitQty >= 0 && data.partialExitQty <= data.quantity &&
+      data.partialExitPrice is number && data.partialExitPrice >= 0 && data.partialExitPrice <= 10000000 &&
+      data.charges is number && data.charges >= 0 && data.charges <= 10000000 &&
+      data.grossPnl is number && data.grossPnl >= -1000000000 && data.grossPnl <= 1000000000 &&
+      data.netPnl is number && data.netPnl >= -1000000000 && data.netPnl <= 1000000000 &&
+      (!('rMultiple' in data) || (data.rMultiple is number && data.rMultiple >= -100 && data.rMultiple <= 500)) &&
+      data.beforeCapital is number && data.beforeCapital >= 0 && data.beforeCapital <= 1000000000 &&
+      data.afterCapital is number && data.afterCapital >= 0 && data.afterCapital <= 1000000000 &&
+      data.tradeReason is string && data.tradeReason.size() <= 1000 &&
+      data.mistakesLessons is string && data.mistakesLessons.size() <= 1000 &&
+      (!('screenshotUrl' in data) || (
+        data.screenshotUrl is string &&
+        data.screenshotUrl.size() <= 500 &&
+        (data.screenshotUrl == '' || data.screenshotUrl.matches('^https://.*'))
+      )) &&
+      (!('mistakeTags' in data) || (
+        data.mistakeTags is list &&
+        data.mistakeTags.size() <= 10 &&
+        (data.mistakeTags.size() == 0 || data.mistakeTags[0] is string)
+      )) &&
+      (!('planCompliant' in data) || data.planCompliant is bool) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidScannerSetting(data, userId) {
+      return data.keys().hasAll([
+        'uid', 'activeCategory', 'minRiskReward', 'preferredSetups', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'uid', 'activeCategory', 'minRiskReward', 'preferredSetups', 'updatedAt'
+      ]) &&
+      data.uid is string && data.uid == userId && data.uid == request.auth.uid &&
+      data.uid.size() >= 1 && data.uid.size() <= 128 &&
+      data.activeCategory is string && data.activeCategory.size() >= 1 && data.activeCategory.size() <= 64 &&
+      data.minRiskReward is number && data.minRiskReward >= 0.5 && data.minRiskReward <= 20 &&
+      data.preferredSetups is list && data.preferredSetups.size() <= 12 &&
+      (data.preferredSetups.size() == 0 || data.preferredSetups[0] is string) &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidPriceAlert(data, userId) {
+      return data.keys().hasAll([
+        'uid', 'symbol', 'stockName', 'alertType', 'threshold',
+        'notes', 'active', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'uid', 'symbol', 'stockName', 'alertType', 'threshold',
+        'notes', 'active', 'createdAt', 'updatedAt'
+      ]) &&
+      data.uid is string && data.uid == userId && data.uid == request.auth.uid &&
+      data.uid.size() >= 1 && data.uid.size() <= 128 &&
+      data.symbol is string && data.symbol.size() >= 1 && data.symbol.size() <= 24 &&
+      data.symbol.matches('^[A-Z0-9_&-]+$') &&
+      data.stockName is string && data.stockName.size() >= 1 && data.stockName.size() <= 120 &&
+      data.alertType in ['PRICE_ABOVE', 'PRICE_BELOW', 'VOLUME_SPIKE', 'BREAKOUT_LEVEL'] &&
+      data.threshold is number && data.threshold > 0 && data.threshold <= 10000000 &&
+      data.notes is string && data.notes.size() <= 300 &&
+      data.active is bool &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId) && isOwner(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(userId) && isOwner(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'dailyProfitTarget', 'defaultCapital',
+          'defaultRiskPercent', 'preferredTimeframe', 'preferredMinRR', 'updatedAt'
+        ]);
+      allow delete: if false;
+
+      match /watchlist/{itemId} {
+        allow get: if isValidId(userId) && isValidId(itemId) && isOwner(userId) &&
+          exists(/databases/$(database)/documents/users/$(userId));
+        allow list: if isValidId(userId) && isOwner(userId) &&
+          resource.data.uid == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(itemId) && isOwner(userId) &&
+          isValidWatchlistItem(incoming(), userId) &&
+          exists(/databases/$(database)/documents/users/$(userId)) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(itemId) && isOwner(userId) &&
+          isValidWatchlistItem(incoming(), userId) &&
+          exists(/databases/$(database)/documents/users/$(userId)) &&
+          incoming().uid == existing().uid &&
+          incoming().symbol == existing().symbol &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'notes', 'entryZone', 'stopLoss', 'target', 'setupName', 'timeframe', 'updatedAt'
+          ]);
+        allow delete: if isValidId(userId) && isValidId(itemId) && isOwner(userId) &&
+          exists(/databases/$(database)/documents/users/$(userId));
+      }
+
+      match /journal/{entryId} {
+        allow get: if isValidId(userId) && isValidId(entryId) && isOwner(userId) &&
+          exists(/databases/$(database)/documents/users/$(userId));
+        allow list: if isValidId(userId) && isOwner(userId) &&
+          resource.data.uid == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(entryId) && isOwner(userId) &&
+          isValidJournalEntry(incoming(), userId) &&
+          exists(/databases/$(database)/documents/users/$(userId)) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(entryId) && isOwner(userId) &&
+          isValidJournalEntry(incoming(), userId) &&
+          exists(/databases/$(database)/documents/users/$(userId)) &&
+          incoming().uid == existing().uid &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          (
+            (existing().status != 'CLOSED' && incoming().diff(existing()).affectedKeys().hasOnly([
+              'status', 'marginType', 'sector', 'exitPrice', 'stopLoss', 'target',
+              'partialExitQty', 'partialExitPrice', 'charges', 'grossPnl', 'netPnl',
+              'rMultiple', 'afterCapital', 'tradeReason', 'mistakesLessons',
+              'screenshotUrl', 'mistakeTags', 'planCompliant', 'updatedAt'
+            ])) ||
+            (existing().status == 'CLOSED' && incoming().diff(existing()).affectedKeys().hasOnly([
+              'mistakesLessons', 'tradeReason', 'screenshotUrl', 'mistakeTags', 'planCompliant', 'updatedAt'
+            ]))
+          );
+        allow delete: if isValidId(userId) && isValidId(entryId) && isOwner(userId) &&
+          exists(/databases/$(database)/documents/users/$(userId));
+      }
+
+      match /scannerSettings/{settingId} {
+        allow get: if isValidId(userId) && isValidId(settingId) && isOwner(userId) &&
+          exists(/databases/$(database)/documents/users/$(userId));
+        allow list: if isValidId(userId) && isOwner(userId) &&
+          resource.data.uid == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(settingId) && isOwner(userId) &&
+          isValidScannerSetting(incoming(), userId) &&
+          exists(/databases/$(database)/documents/users/$(userId)) &&
+          incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(settingId) && isOwner(userId) &&
+          isValidScannerSetting(incoming(), userId) &&
+          exists(/databases/$(database)/documents/users/$(userId)) &&
+          incoming().uid == existing().uid &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'activeCategory', 'minRiskReward', 'preferredSetups', 'updatedAt'
+          ]);
+        allow delete: if isValidId(userId) && isValidId(settingId) && isOwner(userId) &&
+          exists(/databases/$(database)/documents/users/$(userId));
+      }
+
+      match /alerts/{alertId} {
+        allow get: if isValidId(userId) && isValidId(alertId) && isOwner(userId) &&
+          exists(/databases/$(database)/documents/users/$(userId));
+        allow list: if isValidId(userId) && isOwner(userId) &&
+          resource.data.uid == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(alertId) && isOwner(userId) &&
+          isValidPriceAlert(incoming(), userId) &&
+          exists(/databases/$(database)/documents/users/$(userId)) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(alertId) && isOwner(userId) &&
+          isValidPriceAlert(incoming(), userId) &&
+          exists(/databases/$(database)/documents/users/$(userId)) &&
+          incoming().uid == existing().uid &&
+          incoming().symbol == existing().symbol &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'alertType', 'threshold', 'notes', 'active', 'updatedAt'
+          ]);
+        allow delete: if isValidId(userId) && isValidId(alertId) && isOwner(userId) &&
+          exists(/databases/$(database)/documents/users/$(userId));
+      }
+    }
+  }
+}

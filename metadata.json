@@ -1,0 +1,6 @@
+{
+  "name": "NEXORA SCAN",
+  "description": "Intelligent NSE swing trading scanner, hourly breakout lab, stock research, risk calculator, and private trading journal.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
